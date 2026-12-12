@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Image
+images/
+
+# Log
+logs/
+
+# Test
+test_image.py
+test_ocr.py
