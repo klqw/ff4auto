@@ -19,8 +19,8 @@ START_WAIT = 5      # 開始までの猶予
 STOP_KEY = "f8"     # 緊急停止キー
 
 # 動作モード
-MODE = "rapid"  # 連射モード
-# MODE = "stats"  # 統計モード
+# MODE = "rapid"  # 連射モード
+MODE = "stats"  # 統計モード
 
 # アラーム使用までのキー操作
 MENU_KEYS = [
@@ -34,13 +34,11 @@ MENU_KEYS = [
 RESULT_RAPID_KEYS = [
   "enter",
   "enter",
-  "enter",
 ]
 
 # 統計モード用キー操作
 # 経験値・ギル画面を送る
 RESULT_EXP_KEYS = [
-  "enter",
   "enter",
 ]
 
