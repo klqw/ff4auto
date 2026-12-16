@@ -3,6 +3,7 @@ from capture import get_active_window, capture_window
 import time
 import pyautogui as pg
 import keyboard
+import argparse
 import csv
 from pathlib import Path
 from datetime import datetime
@@ -12,15 +13,49 @@ from PIL import Image
 # 設定
 # =========================
 
-BATTLE_COUNT = 98    # 戦闘回数
-BATTLE_WAIT = 20.0  # 戦闘終了までの待機秒数
-KEY_INTERVAL = 0.4  # キー入力間隔
-START_WAIT = 5      # 開始までの猶予
-STOP_KEY = "f8"     # 緊急停止キー
+# 引数設定
+parser = argparse.ArgumentParser(
+  description="FF4PR 自動アラーム狩りツール"
+)
+
+parser.add_argument(
+  "--mode",
+  choices=["rapid", "stats"],
+  default="rapid",
+  help="動作モード (rapid: 連射, stats: 統計)"
+)
+parser.add_argument(
+  "--area",
+  type=int,
+  choices=range(1, 6),
+  required=True,
+  help="エリア選択 (1: 試練の山, 2: 磁力の洞窟, 3: 幻獣の洞窟, 4: 月の地下渓谷 (上層), 5: 月の地下渓谷 (下層))"
+)
+parser.add_argument(
+  "--count",
+  type=int,
+  choices=range(1,99),
+  default=1,
+  metavar="1-98",
+  help="戦闘回数 (1~98 デフォルト: 1)"
+)
+args = parser.parse_args()
+
+if not args.mode and not args.area:
+  parser.error("動作モード (rapid または stats) と エリア選択 (1 から 5) と 戦闘回数 (1 から 98) を指定してください")
+
+
+BATTLE_COUNT = args.count   # 戦闘回数
+BATTLE_WAIT = 20.0          # 戦闘終了までの待機秒数
+KEY_INTERVAL = 0.4          # キー入力間隔
+START_WAIT = 5              # 開始までの猶予
+STOP_KEY = "f8"             # 緊急停止キー
 
 # 動作モード
-# MODE = "rapid"  # 連射モード
-MODE = "stats"  # 統計モード
+MODE = "rapid" if args.mode == "rapid" else "stats"
+
+# エリア選択
+AREA = args.area
 
 # アラーム使用までのキー操作
 MENU_KEYS = [
@@ -32,6 +67,7 @@ MENU_KEYS = [
 
 # 連射モード用キー操作
 RESULT_RAPID_KEYS = [
+  "enter",
   "enter",
   "enter",
 ]
@@ -57,8 +93,8 @@ ITEM_DIR = IMAGE_DIR / "items"
 
 # 検出用画像
 RESULT_IMAGES = [
-  IMAGE_DIR / "result.png",
-  IMAGE_DIR / "result_back.png",
+  IMAGE_DIR / f"result_{AREA}.png",
+  IMAGE_DIR / f"result_{AREA}_back.png",
 ]
 
 # 入手アイテム画面
