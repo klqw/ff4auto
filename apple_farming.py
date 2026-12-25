@@ -27,9 +27,9 @@ parser.add_argument(
 parser.add_argument(
   "--area",
   type=int,
-  choices=range(1, 6),
+  choices=range(1, 9),
   required=True,
-  help="エリア選択 (1: 試練の山, 2: 磁力の洞窟, 3: 幻獣の洞窟, 4: 月の地下渓谷 (上層), 5: 月の地下渓谷 (下層))"
+  help="エリア選択 (1: 地上 (平原), 2: ホブスの山, 3: 試練の山, 4: 磁力の洞窟, 5: エブラーナの洞窟, 6: 幻獣の洞窟, 7: 月の地下渓谷 (上層), 8: 月の地下渓谷 (下層))"
 )
 parser.add_argument(
   "--count",
@@ -42,7 +42,7 @@ parser.add_argument(
 args = parser.parse_args()
 
 if not args.mode and not args.area:
-  parser.error("動作モード (rapid または stats) と エリア選択 (1 から 5) と 戦闘回数 (1 から 98) を指定してください")
+  parser.error("動作モード (rapid または stats) と エリア選択 (1 から 8) と 戦闘回数 (1 から 98) を指定してください")
 
 
 BATTLE_COUNT = args.count   # 戦闘回数
@@ -292,7 +292,7 @@ def close_result(battle_number):
   # 連射モード
   if MODE == "rapid":
     press_sequence(RESULT_RAPID_KEYS)
-    wait(2)
+    wait(1)
     return True
 
   # 統計モード
