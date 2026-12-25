@@ -224,6 +224,7 @@ __marimo__/
 
 # Image
 images/
+templates/
 
 # Log
 logs/
