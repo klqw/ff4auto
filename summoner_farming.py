@@ -5,8 +5,13 @@ import time
 import pyautogui as pg
 import numpy as np
 
+# =========================
+# 設定
+# =========================
+
 THRESHOLD = 0.85      # マッチング精度
-KEY_INTERVAL = 0.15   # ボタン入力間隔
+KEY_INTERVAL = 0.15   # キー入力間隔
+START_WAIT = 5        # 開始までの猶予
 STOP_KEY = "f8"       # 緊急停止キー
 
 # 検証用画像の読み込み (グレースケール)
@@ -30,6 +35,10 @@ MONSTER_TEMPLATES = {
   "goblin": goblin_template,
   "thunder_dragon": thunder_dragon_template
 }
+
+# =========================
+# 共通処理
+# =========================
 
 # 緊急停止処理
 def check_stop():
@@ -89,6 +98,10 @@ def capture_screen(hwnd):
 
   return np.array(screenshot.convert("L"))
 
+# =========================
+# 戦闘処理
+# =========================
+
 # 攻撃関数
 def attack_target(hwnd):
   """召喚されたモンスターを攻撃"""
@@ -101,56 +114,74 @@ def attack_target(hwnd):
     pg.press(key)
     time.sleep(KEY_INTERVAL)
 
-
-# 動作
+# =========================
+# メイン処理
+# =========================
 def main():
-  print("5秒後に画像認識を開始します")
-  time.sleep(5)
-
-  hwnd = get_active_window()
+  global hwnd
   previous_state = None
   attacked = False
+  start_time = time.monotonic()
   kill_count = 0
 
-  while True:
-    check_stop()
-    wait_for_focus(hwnd)
+  try:
+    print(f"{START_WAIT}秒後に開始します")
+    print(f"緊急停止: {STOP_KEY.upper()}キー")
+    time.sleep(START_WAIT)
 
-    # ゲーム画面の取得
-    image = capture_screen(hwnd)
+    hwnd = get_active_window()
+    print(f"FF4ウィンドウ取得: {hwnd}")
 
-    # フォーカス監視
-    if get_active_window() != hwnd:
+    while True:
+      check_stop()
+      wait_for_focus(hwnd)
+
+      # ゲーム画面の取得
+      image = capture_screen(hwnd)
+
+      # フォーカス監視
+      if get_active_window() != hwnd:
+        time.sleep(0.1)
+        continue
+
+      # 敵一覧の判定取得
+      state = detect_enemy_list(image)
+
+      if state != previous_state:
+        print(state)
+        previous_state = state
+
+      # 召喚士のみ
+      if state == "summoner_only":
+        if attacked:
+          kill_count += 1
+          print(f"撃破数: {kill_count}")
+
+        attacked = False
+
+      # ヘルフラッパー / アルケニー / ゴブリン / 雷竜 召喚時
+      elif state in MONSTER_TEMPLATES and not attacked:
+        attack_target(hwnd)
+        attacked = True
+
       time.sleep(0.1)
-      continue
 
-    # 敵一覧の判定取得
-    state = detect_enemy_list(image)
+  except KeyboardInterrupt:
+    print("手動停止しました")
 
-    if state != previous_state:
-      print(state)
-      previous_state = state
+  except pg.FailSafeException:
+    print("緊急停止しました")
 
-    # 召喚士のみ
-    if state == "summoner_only":
-      if attacked:
-        kill_count += 1
-        print(f"撃破数: {kill_count}")
+  except RuntimeError as e:
+    print(f"緊急停止: {e}")
 
-      attacked = False
+  finally:
+    elapsed = time.monotonic() - start_time
 
-    # ヘルフラッパー / アルケニー / ゴブリン / 雷竜 召喚時
-    elif state in MONSTER_TEMPLATES and not attacked:
-      attack_target(hwnd)
-      attacked = True
-
-    time.sleep(0.1)
-
+    print("--------------------")
+    print(f"合計撃破数: {kill_count}")
+    print(f"経過時間: {elapsed / 60:.1f}分")
+    print("--------------------")
 
 if __name__ == "__main__":
-  try:
-    main()
-  except KeyboardInterrupt:
-    print("スクリプトを終了しました")
-  except RuntimeError as e:
-    print(f"異常終了: {e}")
+  main()
